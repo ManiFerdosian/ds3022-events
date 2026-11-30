@@ -20,13 +20,21 @@ _(replace: a diagram (an image in docs/ or a text diagram) of reader files → b
 
 ## Data model
 
-_(replace: your table(s) and keys. For each access pattern: the partition key value, the sort key value, the operation (Query or GetItem) and one example item. Example layout:)_
+I use one table, `access`, with a generic partition key `pk` and sort key `sk` (both strings). Each valid event gets written as 3 items, one for each access pattern and every item also keeps the six event fields so the API can return them straight from the item.
 
 | Pattern | Table | Partition key | Sort key | Operation |
 |---|---|---|---|---|
-| P1 building + day | TODO | TODO | TODO | TODO |
-| P2 user, newest first | TODO | TODO | TODO | TODO |
-| P3 one event | TODO | TODO | TODO | TODO |
+| P1 building + day | access | `B#J10#2026-11-26` | `2026-11-26T13:39:00Z#<event_id>` | Query, oldest first |
+| P2 user, newest first | access | `U#mst3k` | `2026-11-26T13:39:00Z#<event_id>` | Query, `ScanIndexForward=False`, `Limit=N` |
+| P3 one event | access | `E#<event_id>` | `E` | GetItem |
+
+Example items for one event (`A01-23-20261201081523-7f3a`, mst3k, A01 door 23, 2026-12-01T08:15:23Z, granted):
+
+```
+P1: pk=B#A01#2026-12-01  sk=2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a  + six fields
+P2: pk=U#mst3k           sk=2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a  + six fields
+P3: pk=E#A01-23-20261201081523-7f3a  sk=E                                   + six fields
+```
 
 ## Design decisions
 
